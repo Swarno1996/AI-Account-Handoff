@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas: how your sources overlap</title>
+<style>
+  :root { --bg:#f7f6f2; --ink:#1d1c1a; --muted:#6b675f; --line:rgba(29,28,26,.12); --concept:#1d1c1a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151513; --ink:#ecebe6; --muted:#9a968c; --line:rgba(236,235,230,.12); --concept:#ecebe6; } }
+  html { color-scheme: light dark; }
+  body { margin:0; font:15px/1.5 ui-sans-serif, system-ui, sans-serif; background:var(--bg); color:var(--ink); display:grid; grid-template-columns: 1fr 360px; height:100vh; }
+  svg { width:100%; height:100vh; display:block; }
+  aside { border-left:1px solid var(--line); padding:20px; overflow:auto; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  p { color:var(--muted); margin:0 0 12px; }
+  .legend span { display:inline-block; margin:0 10px 6px 0; font-size:13px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .item { border-top:1px solid var(--line); padding:8px 0; font-size:13px; }
+  .item b { display:block; }
+  .item q { display:block; color:var(--muted); margin-top:2px; quotes:none; }
+  text { font-size:11px; fill:var(--ink); pointer-events:none; }
+  line { stroke:var(--line); }
+  circle { cursor:pointer; }
+  button { font:inherit; }
+  @media (max-width: 800px) { body { grid-template-columns:1fr; height:auto; } svg { height:70vh; } aside { border-left:0; } }
+</style>
+</head>
+<body>
+<svg id="g" role="img" aria-label="Graph of sources and the concepts they cover"></svg>
+<aside>
+  <h1>Atlas</h1>
+  <p>Coloured dots are sources. Dark dots are concepts, sized by how much is said about them. Click any node to see what connects to it.</p>
+  <div class="legend" id="legend"></div>
+  <div id="detail"><p>Nothing selected.</p></div>
+</aside>
+<script>
+const DATA = {"nodes": [{"id": "demo-work", "type": "source", "group": "demo-work", "units": 14}, {"id": "domain:chatgpt/memory", "type": "concept"}, {"id": "domain:connectors/cursor", "type": "concept"}, {"id": "domain:ollama/llama3.1", "type": "concept"}, {"id": "domain:projects/acme-crm", "type": "concept"}, {"id": "domain:rules/cursor-project", "type": "concept"}, {"id": "domain:skills/report-builder", "type": "concept"}, {"id": "domain:working-style", "type": "concept"}], "links": [{"source": "demo-work", "target": "domain:chatgpt/memory", "count": 2, "samples": ["Prefers Python for scripts: Prefers Python for scripts", "Uses Langdock workflows with a confidence gate before anything is written to...: Uses Langdock workflows with a confidence gate before anything is written to the CRM"]}, {"source": "demo-work", "target": "domain:working-style", "count": 2, "samples": ["Reproduce a bug and observe it before proposing a fix: Reproduce a bug and observe it before proposing a fix", "Prefer one targeted change over several speculative ones: Prefer one targeted change over several speculative ones"]}, {"source": "demo-work", "target": "domain:projects/acme-crm", "count": 4, "samples": ["n8n flow pulls leads from the enrichment API, checks HubSpot for an...: n8n flow pulls leads from the enrichment API, checks HubSpot for an existing contact, then creates the contact and an SDR task", "Casebook: HubSpot search returned stale contacts because the search index lags writes...: Casebook: HubSpot search returned stale contacts because the search index lags writes by about 10 seconds; fix by reading the cont", "Decision: keep numeric scoring in code and let the LLM only write...: Decision: keep numeric scoring in code and let the LLM only write the call brief text"]}, {"source": "demo-work", "target": "domain:rules/cursor-project", "count": 2, "samples": ["agents-md rules: AGENTS.md: # Agent notes\nRun pytest before every commit. Dry run adapters against the sandbox before live keys.", "cursor rules: Python conventions for the gtm engine: Use the standard library where possible. Every CRM write goes through gtm/crm.py and is validated first."]}, {"source": "demo-work", "target": "domain:connectors/cursor", "count": 2, "samples": ["MCP server: github: MCP server 'github' from cursor.\nLaunch: npx -y @modelcontextprotocol/server-github\nNeeds environment variables (values never exported): GITHUB_PERSONAL_ACCESS_TOKEN\nReconnect on the receiving side wi", "MCP server: docs: MCP server 'docs' from cursor.\nTransport: remote, url https://docs.example.com/mcp?token=<redacted>\nReconnect on the receiving side with your own credentials."]}, {"source": "demo-work", "target": "domain:ollama/llama3.1", "count": 1, "samples": ["Ollama system prompt ollama: Answer briefly. Cite the knowledge item you used."]}, {"source": "demo-work", "target": "domain:skills/report-builder", "count": 1, "samples": ["Skill: report-builder: Skill 'report-builder'. Build a weekly pipeline report from CRM exports\nFiles: 1 text attached, 1 left out. Left out (get them from the original source, check hashes): scripts/totals.py (script wit"]}]};
+const palette = ["#d9480f","#0f766e","#7c3aed","#ca8a04","#2563eb","#db2777","#65a30d","#475569"];
+const repos = [...new Set(DATA.nodes.filter(n=>n.type==="source").map(n=>n.group))];
+const colour = r => palette[repos.indexOf(r) % palette.length];
+document.getElementById("legend").innerHTML = repos.map(r=>`<span><i style="background:${colour(r)}"></i>${r}</span>`).join("");
+const svg = document.getElementById("g"), NS = "http://www.w3.org/2000/svg";
+const W = () => svg.clientWidth, H = () => svg.clientHeight;
+const byId = {}; DATA.nodes.forEach((n,i)=>{ n.x = W()/2 + Math.cos(i)*200*Math.random(); n.y = H()/2 + Math.sin(i)*200*Math.random(); n.vx=0; n.vy=0; byId[n.id]=n; });
+const links = DATA.links.map(l=>({...l, s:byId[l.source], t:byId[l.target]})).filter(l=>l.s&&l.t);
+const deg = {}; links.forEach(l=>{ deg[l.target]=(deg[l.target]||0)+l.count; });
+const lineEls = links.map(l=>{ const e=document.createElementNS(NS,"line"); e.setAttribute("stroke-width", Math.min(4, .3+Math.log(l.count))); svg.appendChild(e); return e; });
+const nodeEls = DATA.nodes.map(n=>{
+  const g=document.createElementNS(NS,"g"), c=document.createElementNS(NS,"circle"), t=document.createElementNS(NS,"text");
+  const r = n.type==="concept" ? 5+Math.sqrt(deg[n.id]||1)/2 : 7+Math.sqrt(n.units||1)/4;
+  const rr=Math.min(r, 22); c.setAttribute("r", rr); c.setAttribute("fill", n.type==="concept" ? "var(--concept)" : colour(n.group));
+  t.textContent = n.type==="concept" ? n.id : n.id; t.setAttribute("dx", rr+4); t.setAttribute("dy", 4);
+  g.append(c,t); svg.appendChild(g); c.addEventListener("click", ()=>show(n)); return g;
+});
+function show(n){
+  const rel = links.filter(l=>l.source===n.id||l.target===n.id).sort((a,b)=>b.count-a.count);
+  const head = n.type==="source" ? `<b>${n.id}</b><p>${n.units} lines</p>` : `<b>${n.id}</b><p>covered by ${new Set(rel.map(l=>l.source)).size} sources</p>`;
+  document.getElementById("detail").innerHTML = head + rel.slice(0,25).map(l=>`<div class="item"><b>${n.type==="source"?l.target:l.source} (${l.count})</b>${l.samples.map(s=>`<q>${s.replace(/</g,"&lt;")}</q>`).join("")}</div>`).join("");
+}
+let tick=0;
+function step(){
+  const nodes=DATA.nodes;
+  for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+    const a=nodes[i], b=nodes[j]; let dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy+.01; const f=900/d2;
+    a.vx+=dx*f; a.vy+=dy*f; b.vx-=dx*f; b.vy-=dy*f; }
+  links.forEach(l=>{ const dx=l.t.x-l.s.x, dy=l.t.y-l.s.y, d=Math.sqrt(dx*dx+dy*dy)+.01, f=(d-120)*.002*Math.min(3,1+Math.log(l.count));
+    l.s.vx+=dx/d*f*d*.05; l.s.vy+=dy/d*f*d*.05; l.t.vx-=dx/d*f*d*.05; l.t.vy-=dy/d*f*d*.05; });
+  nodes.forEach(n=>{ n.vx+=(W()/2-n.x)*.002; n.vy+=(H()/2-n.y)*.002; n.x+=n.vx*.5; n.y+=n.vy*.5; n.vx*=.6; n.vy*=.6;
+    n.x=Math.max(20,Math.min(W()-120,n.x)); n.y=Math.max(20,Math.min(H()-20,n.y)); });
+  links.forEach((l,i)=>{ const e=lineEls[i]; e.setAttribute("x1",l.s.x); e.setAttribute("y1",l.s.y); e.setAttribute("x2",l.t.x); e.setAttribute("y2",l.t.y); });
+  DATA.nodes.forEach((n,i)=>nodeEls[i].setAttribute("transform",`translate(${n.x},${n.y})`));
+  if(++tick<400) requestAnimationFrame(step);
+}
+step();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+---
+description: Python conventions for the gtm engine
+alwaysApply: true
+---
+Use the standard library where possible. Every CRM write goes through gtm/crm.py and is validated first.

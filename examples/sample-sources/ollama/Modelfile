@@ -1,0 +1,2 @@
+FROM llama3.1:8b
+SYSTEM """Answer briefly. Cite the knowledge item you used."""

@@ -1,0 +1,114 @@
+{
+ "sources": [
+  "demo-work"
+ ],
+ "concepts": [
+  "domain:chatgpt/memory",
+  "domain:connectors/cursor",
+  "domain:ollama/llama3.1",
+  "domain:projects/acme-crm",
+  "domain:rules/cursor-project",
+  "domain:skills/report-builder",
+  "domain:working-style"
+ ],
+ "nodes": [
+  {
+   "id": "demo-work",
+   "type": "source",
+   "group": "demo-work",
+   "units": 14
+  },
+  {
+   "id": "domain:chatgpt/memory",
+   "type": "concept"
+  },
+  {
+   "id": "domain:connectors/cursor",
+   "type": "concept"
+  },
+  {
+   "id": "domain:ollama/llama3.1",
+   "type": "concept"
+  },
+  {
+   "id": "domain:projects/acme-crm",
+   "type": "concept"
+  },
+  {
+   "id": "domain:rules/cursor-project",
+   "type": "concept"
+  },
+  {
+   "id": "domain:skills/report-builder",
+   "type": "concept"
+  },
+  {
+   "id": "domain:working-style",
+   "type": "concept"
+  }
+ ],
+ "links": [
+  {
+   "source": "demo-work",
+   "target": "domain:chatgpt/memory",
+   "count": 2,
+   "samples": [
+    "Prefers Python for scripts: Prefers Python for scripts",
+    "Uses Langdock workflows with a confidence gate before anything is written to...: Uses Langdock workflows with a confidence gate before anything is written to the CRM"
+   ]
+  },
+  {
+   "source": "demo-work",
+   "target": "domain:working-style",
+   "count": 2,
+   "samples": [
+    "Reproduce a bug and observe it before proposing a fix: Reproduce a bug and observe it before proposing a fix",
+    "Prefer one targeted change over several speculative ones: Prefer one targeted change over several speculative ones"
+   ]
+  },
+  {
+   "source": "demo-work",
+   "target": "domain:projects/acme-crm",
+   "count": 4,
+   "samples": [
+    "n8n flow pulls leads from the enrichment API, checks HubSpot for an...: n8n flow pulls leads from the enrichment API, checks HubSpot for an existing contact, then creates the contact and an SDR task",
+    "Casebook: HubSpot search returned stale contacts because the search index lags writes...: Casebook: HubSpot search returned stale contacts because the search index lags writes by about 10 seconds; fix by reading the cont",
+    "Decision: keep numeric scoring in code and let the LLM only write...: Decision: keep numeric scoring in code and let the LLM only write the call brief text"
+   ]
+  },
+  {
+   "source": "demo-work",
+   "target": "domain:rules/cursor-project",
+   "count": 2,
+   "samples": [
+    "agents-md rules: AGENTS.md: # Agent notes\nRun pytest before every commit. Dry run adapters against the sandbox before live keys.",
+    "cursor rules: Python conventions for the gtm engine: Use the standard library where possible. Every CRM write goes through gtm/crm.py and is validated first."
+   ]
+  },
+  {
+   "source": "demo-work",
+   "target": "domain:connectors/cursor",
+   "count": 2,
+   "samples": [
+    "MCP server: github: MCP server 'github' from cursor.\nLaunch: npx -y @modelcontextprotocol/server-github\nNeeds environment variables (values never exported): GITHUB_PERSONAL_ACCESS_TOKEN\nReconnect on the receiving side wi",
+    "MCP server: docs: MCP server 'docs' from cursor.\nTransport: remote, url https://docs.example.com/mcp?token=<redacted>\nReconnect on the receiving side with your own credentials."
+   ]
+  },
+  {
+   "source": "demo-work",
+   "target": "domain:ollama/llama3.1",
+   "count": 1,
+   "samples": [
+    "Ollama system prompt ollama: Answer briefly. Cite the knowledge item you used."
+   ]
+  },
+  {
+   "source": "demo-work",
+   "target": "domain:skills/report-builder",
+   "count": 1,
+   "samples": [
+    "Skill: report-builder: Skill 'report-builder'. Build a weekly pipeline report from CRM exports\nFiles: 1 text attached, 1 left out. Left out (get them from the original source, check hashes): scripts/totals.py (script wit"
+   ]
+  }
+ ]
+}

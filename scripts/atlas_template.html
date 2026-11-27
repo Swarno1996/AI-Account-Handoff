@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas: how your sources overlap</title>
+<style>
+  :root { --bg:#f7f6f2; --ink:#1d1c1a; --muted:#6b675f; --line:rgba(29,28,26,.12); --concept:#1d1c1a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#151513; --ink:#ecebe6; --muted:#9a968c; --line:rgba(236,235,230,.12); --concept:#ecebe6; } }
+  html { color-scheme: light dark; }
+  body { margin:0; font:15px/1.5 ui-sans-serif, system-ui, sans-serif; background:var(--bg); color:var(--ink); display:grid; grid-template-columns: 1fr 360px; height:100vh; }
+  svg { width:100%; height:100vh; display:block; }
+  aside { border-left:1px solid var(--line); padding:20px; overflow:auto; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  p { color:var(--muted); margin:0 0 12px; }
+  .legend span { display:inline-block; margin:0 10px 6px 0; font-size:13px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .item { border-top:1px solid var(--line); padding:8px 0; font-size:13px; }
+  .item b { display:block; }
+  .item q { display:block; color:var(--muted); margin-top:2px; quotes:none; }
+  text { font-size:11px; fill:var(--ink); pointer-events:none; }
+  line { stroke:var(--line); }
+  circle { cursor:pointer; }
+  button { font:inherit; }
+  @media (max-width: 800px) { body { grid-template-columns:1fr; height:auto; } svg { height:70vh; } aside { border-left:0; } }
+</style>
+</head>
+<body>
+<svg id="g" role="img" aria-label="Graph of sources and the concepts they cover"></svg>
+<aside>
+  <h1>Atlas</h1>
+  <p>Coloured dots are sources. Dark dots are concepts, sized by how much is said about them. Click any node to see what connects to it.</p>
+  <div class="legend" id="legend"></div>
+  <div id="detail"><p>Nothing selected.</p></div>
+</aside>
+<script>
+const DATA = /*ATLAS_DATA*/null;
+const palette = ["#d9480f","#0f766e","#7c3aed","#ca8a04","#2563eb","#db2777","#65a30d","#475569"];
+const repos = [...new Set(DATA.nodes.filter(n=>n.type==="source").map(n=>n.group))];
+const colour = r => palette[repos.indexOf(r) % palette.length];
+document.getElementById("legend").innerHTML = repos.map(r=>`<span><i style="background:${colour(r)}"></i>${r}</span>`).join("");
+const svg = document.getElementById("g"), NS = "http://www.w3.org/2000/svg";
+const W = () => svg.clientWidth, H = () => svg.clientHeight;
+const byId = {}; DATA.nodes.forEach((n,i)=>{ n.x = W()/2 + Math.cos(i)*200*Math.random(); n.y = H()/2 + Math.sin(i)*200*Math.random(); n.vx=0; n.vy=0; byId[n.id]=n; });
+const links = DATA.links.map(l=>({...l, s:byId[l.source], t:byId[l.target]})).filter(l=>l.s&&l.t);
+const deg = {}; links.forEach(l=>{ deg[l.target]=(deg[l.target]||0)+l.count; });
+const lineEls = links.map(l=>{ const e=document.createElementNS(NS,"line"); e.setAttribute("stroke-width", Math.min(4, .3+Math.log(l.count))); svg.appendChild(e); return e; });
+const nodeEls = DATA.nodes.map(n=>{
+  const g=document.createElementNS(NS,"g"), c=document.createElementNS(NS,"circle"), t=document.createElementNS(NS,"text");
+  const r = n.type==="concept" ? 5+Math.sqrt(deg[n.id]||1)/2 : 7+Math.sqrt(n.units||1)/4;
+  const rr=Math.min(r, 22); c.setAttribute("r", rr); c.setAttribute("fill", n.type==="concept" ? "var(--concept)" : colour(n.group));
+  t.textContent = n.type==="concept" ? n.id : n.id; t.setAttribute("dx", rr+4); t.setAttribute("dy", 4);
+  g.append(c,t); svg.appendChild(g); c.addEventListener("click", ()=>show(n)); return g;
+});
+function show(n){
+  const rel = links.filter(l=>l.source===n.id||l.target===n.id).sort((a,b)=>b.count-a.count);
+  const head = n.type==="source" ? `<b>${n.id}</b><p>${n.units} lines</p>` : `<b>${n.id}</b><p>covered by ${new Set(rel.map(l=>l.source)).size} sources</p>`;
+  document.getElementById("detail").innerHTML = head + rel.slice(0,25).map(l=>`<div class="item"><b>${n.type==="source"?l.target:l.source} (${l.count})</b>${l.samples.map(s=>`<q>${s.replace(/</g,"&lt;")}</q>`).join("")}</div>`).join("");
+}
+let tick=0;
+function step(){
+  const nodes=DATA.nodes;
+  for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
+    const a=nodes[i], b=nodes[j]; let dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy+.01; const f=900/d2;
+    a.vx+=dx*f; a.vy+=dy*f; b.vx-=dx*f; b.vy-=dy*f; }
+  links.forEach(l=>{ const dx=l.t.x-l.s.x, dy=l.t.y-l.s.y, d=Math.sqrt(dx*dx+dy*dy)+.01, f=(d-120)*.002*Math.min(3,1+Math.log(l.count));
+    l.s.vx+=dx/d*f*d*.05; l.s.vy+=dy/d*f*d*.05; l.t.vx-=dx/d*f*d*.05; l.t.vy-=dy/d*f*d*.05; });
+  nodes.forEach(n=>{ n.vx+=(W()/2-n.x)*.002; n.vy+=(H()/2-n.y)*.002; n.x+=n.vx*.5; n.y+=n.vy*.5; n.vx*=.6; n.vy*=.6;
+    n.x=Math.max(20,Math.min(W()-120,n.x)); n.y=Math.max(20,Math.min(H()-20,n.y)); });
+  links.forEach((l,i)=>{ const e=lineEls[i]; e.setAttribute("x1",l.s.x); e.setAttribute("y1",l.s.y); e.setAttribute("x2",l.t.x); e.setAttribute("y2",l.t.y); });
+  DATA.nodes.forEach((n,i)=>nodeEls[i].setAttribute("transform",`translate(${n.x},${n.y})`));
+  if(++tick<400) requestAnimationFrame(step);
+}
+step();
+</script>
+</body>
+</html>

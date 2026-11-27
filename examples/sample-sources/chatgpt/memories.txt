@@ -1,0 +1,2 @@
+Prefers Python for scripts
+Uses Langdock workflows with a confidence gate before anything is written to the CRM

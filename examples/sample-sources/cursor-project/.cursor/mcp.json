@@ -1,0 +1,5 @@
+{"mcpServers": {
+  "remote-crm": {"command": "npx", "args": ["mcp-remote@0.1.10", "https://crm.example.com/mcp"]},
+  "github": {"command": "npx", "args": ["-y", "@modelcontextprotocol/server-github"], "env": {"GITHUB_PERSONAL_ACCESS_TOKEN": "not-a-real-token-value-0000"}},
+  "docs": {"url": "https://docs.example.com/mcp?token=abc123secret"}
+}}

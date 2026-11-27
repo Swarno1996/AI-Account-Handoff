@@ -1,0 +1,3 @@
+[{"title": "Langdock webhook timeouts", "mapping": {
+ "a": {"message": {"author": {"role": "user"}, "create_time": 1, "content": {"parts": ["My Langdock webhook workflow times out when the CRM call is slow. What can I do?"]}}},
+ "b": {"message": {"author": {"role": "assistant"}, "create_time": 2, "content": {"parts": ["Return 202 right away and do the CRM write in a second scheduled workflow."]}}}}}]
