@@ -17,8 +17,9 @@ sources ──harvest──> inventory ──checklist──> your select boxes 
 
 Procedures, solved problems (symptom, root cause, fix), tool and platform
 limits, decisions, standing rules, skills (text), MCP servers and tools
-(names, purpose, how they were used; never credentials), designs and repos,
-facts and open threads. Each is a node in a knowledge graph with a ledger of
+(names, purpose, how they were used; never credentials), designs and repos
+with the design taste behind them (reference points, accepted and rejected
+directions, `DESIGN.md` and `TASTE.md`), facts and open threads. Each is a node in a knowledge graph with a ledger of
 changes, so the receiver adds it on top of its own knowledge without
 overwriting anything.
 

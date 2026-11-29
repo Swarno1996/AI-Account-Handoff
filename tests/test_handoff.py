@@ -35,9 +35,15 @@ class Pipeline(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp)
 
+    def test_design_files_become_decisions_and_rules(self):
+        taste = [i for i in self.inv["items"] if i["domain"] == "design/harbour-cafe" and i["kind"] == "directive"]
+        decisions = [i for i in self.inv["items"] if i["domain"] == "design/harbour-cafe" and i["kind"] == "decision"]
+        self.assertTrue(any("Keep what the user likes" in i["title"] for i in taste))
+        self.assertTrue(any("Signature" in i["title"] for i in decisions))
+
     def test_every_adapter_produced_items(self):
         systems = {p["type"] for i in self.inv["items"] for p in i["provenance"]}
-        for s in ("memory", "memory-list", "chatgpt", "cursor", "agents-md", "skill", "ollama"):
+        for s in ("memory", "memory-list", "chatgpt", "cursor", "agents-md", "skill", "ollama", "design-atlas"):
             self.assertIn(s, systems)
 
     def test_personal_unticked_and_names_hidden(self):

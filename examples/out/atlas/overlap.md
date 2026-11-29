@@ -2,10 +2,11 @@
 
 Tagged lines per concept per source. A concept covered by two or more sources is an overlap zone: decide one owner and one wording for it. Counts show where a topic is discussed, not how well.
 
-Sources: 1. Concepts: 7. Shared: 0. Single source: 7. Empty: 0.
+Sources: 1. Concepts: 8. Shared: 0. Single source: 8. Empty: 0.
 
 | concept | demo-work | sources |
 |---|---|---|
+| domain:design/harbour-cafe | 7 | 1 |
 | domain:projects/acme-crm | 4 | 1 |
 | domain:working-style | 2 | 1 |
 | domain:rules/cursor-project | 2 | 1 |
@@ -18,6 +19,7 @@ Sources: 1. Concepts: 7. Shared: 0. Single source: 7. Empty: 0.
 
 Concepts only one source covers. These are what each source adds that nothing else does.
 
+- domain:design/harbour-cafe: demo-work
 - domain:projects/acme-crm: demo-work
 - domain:working-style: demo-work
 - domain:rules/cursor-project: demo-work

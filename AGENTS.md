@@ -9,7 +9,8 @@ protocol is the same.
 1. Write what you know about the user's work into `work/` as markdown, one
    `## heading` per procedure, solved problem (symptom, root cause, fix), tool
    limit, decision or standing rule. Copy in rule files, MCP configs and
-   skills. Never write credentials.
+   skills, and each project's DESIGN.md, TASTE.md and REFERENCES.md into
+   `work/designs/<project>/`. Never write credentials.
 2. `python3 scripts/handoff.py harvest work/* --out work/inventory.json`
 3. `python3 scripts/handoff.py checklist work/inventory.json --out work/checklist.md --html work/checklist.html`
    and let the user tick what may travel. Personal items start unticked.

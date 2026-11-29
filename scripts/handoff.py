@@ -42,6 +42,9 @@ MAX_BODY = 4000
 TEXT_ATTACH = (".md", ".txt", ".json", ".yaml", ".yml", ".csv", ".mdc", ".toml")
 CODE_EXT = (".py", ".js", ".ts", ".sh", ".ps1", ".bat", ".cmd", ".rb", ".go", ".rs", ".mjs", ".cjs", ".php", ".pl")
 RULE_FILES = {".cursorrules", ".windsurfrules", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "copilot-instructions.md"}
+# Design Atlas project files: DESIGN.md holds decisions, TASTE.md the user's learned design rules,
+# REFERENCES.md the reference points a design was built from.
+DESIGN_FILES = {"DESIGN.md": "decision", "TASTE.md": "directive", "REFERENCES.md": "fact"}
 node_id = atlas.node_id
 norm = atlas.norm
 
@@ -453,6 +456,35 @@ def adapt_rules(path, root):
                  "%s:%s" % (system, os.path.relpath(path, root)), system, "stated")]
 
 
+def adapt_design(path, root):
+    """One node per ## section of a project's DESIGN.md, TASTE.md or REFERENCES.md."""
+    text = read_text(path) or ""
+    meta, body = split_frontmatter(text)
+    fname = os.path.basename(path)
+    kind = DESIGN_FILES[fname]
+    project = os.path.basename(os.path.dirname(os.path.abspath(path))) or os.path.basename(os.path.abspath(root))
+    domain = "design/" + norm(project).replace(" ", "-")
+    out, cur, buf = [], None, []
+
+    def flush():
+        b = "\n".join(buf).strip()
+        if cur and b:
+            out.append(item(kind, domain, "%s %s: %s" % (project, fname[:-3].lower(), cur), b,
+                            "design:" + os.path.relpath(path, root), "design-atlas", "stated"))
+    for line in body.splitlines():
+        h = re.match(r"^##\s+(.+)", line)
+        if h:
+            flush()
+            cur, buf = h.group(1).strip(), []
+        elif cur:
+            buf.append(line)
+    flush()
+    if not out and body.strip():
+        out.append(item(kind, domain, "%s %s" % (project, fname), body, "design:" + os.path.relpath(path, root),
+                        "design-atlas", "stated"))
+    return out
+
+
 def adapt_modelfile(path):
     text = read_text(path) or ""
     frm = re.search(r"(?im)^FROM\s+(\S+)", text)
@@ -531,6 +563,8 @@ def harvest_file(fp, root, out_dir, allow_code):
             return res
         if low == "modelfile" or low.endswith(".modelfile"):
             return adapt_modelfile(fp)
+        if f in DESIGN_FILES:
+            return adapt_design(fp, root)
         if f in RULE_FILES or low.endswith(".mdc"):
             return adapt_rules(fp, root)
         if low.endswith(".json"):

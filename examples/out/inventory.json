@@ -1,13 +1,14 @@
 {
  "format": "ai-handoff-inventory",
  "tool": "ai-account-handoff 1.0.0",
- "created": "2026-11-27T14:07:13Z",
+ "created": "2026-11-29T14:55:02Z",
  "sources": [
-  "sample-sources/chatgpt",
-  "sample-sources/claude-memory",
-  "sample-sources/cursor-project",
-  "sample-sources/ollama",
-  "sample-sources/skills"
+  "examples/sample-sources/chatgpt",
+  "examples/sample-sources/claude-memory",
+  "examples/sample-sources/cursor-project",
+  "examples/sample-sources/design-project",
+  "examples/sample-sources/ollama",
+  "examples/sample-sources/skills"
  ],
  "items": [
   {
@@ -361,6 +362,139 @@
    "flags": []
   },
   {
+   "id": "k_553222b52640",
+   "kind": "decision",
+   "domain": "design/harbour-cafe",
+   "title": "harbour-cafe design: Signature",
+   "body": "The chalkboard menu, lettered by the owner, scanned and used as the hero. It protects the rule: no stock photography of coffee.",
+   "confidence": "stated",
+   "sensitivity": "internal",
+   "provenance": [
+    {
+     "type": "design-atlas",
+     "ref": "design:harbour-cafe/DESIGN.md",
+     "date": "2026-11"
+    }
+   ],
+   "include": true,
+   "reason": "",
+   "flags": []
+  },
+  {
+   "id": "k_77947281015a",
+   "kind": "decision",
+   "domain": "design/harbour-cafe",
+   "title": "harbour-cafe design: Tokens",
+   "body": "Ink #1D1B18, slate #2E3436, chalk #EDEBE4, brass #B8893C. Display face Young Serif, body Work Sans.",
+   "confidence": "stated",
+   "sensitivity": "internal",
+   "provenance": [
+    {
+     "type": "design-atlas",
+     "ref": "design:harbour-cafe/DESIGN.md",
+     "date": "2026-11"
+    }
+   ],
+   "include": true,
+   "reason": "",
+   "flags": []
+  },
+  {
+   "id": "k_8c125033bf3c",
+   "kind": "fact",
+   "domain": "design/harbour-cafe",
+   "title": "harbour-cafe references: Words",
+   "body": "Warm, harbour, handwritten.",
+   "confidence": "stated",
+   "sensitivity": "internal",
+   "provenance": [
+    {
+     "type": "design-atlas",
+     "ref": "design:harbour-cafe/REFERENCES.md",
+     "date": "2026-11"
+    }
+   ],
+   "include": true,
+   "reason": "",
+   "flags": []
+  },
+  {
+   "id": "k_65c6ff51782f",
+   "kind": "fact",
+   "domain": "design/harbour-cafe",
+   "title": "harbour-cafe references: Sites",
+   "body": "A fishmonger's chalkboard; an old ferry timetable.",
+   "confidence": "stated",
+   "sensitivity": "internal",
+   "provenance": [
+    {
+     "type": "design-atlas",
+     "ref": "design:harbour-cafe/REFERENCES.md",
+     "date": "2026-11"
+    }
+   ],
+   "include": true,
+   "reason": "",
+   "flags": []
+  },
+  {
+   "id": "k_7fc8ccf5cc6f",
+   "kind": "fact",
+   "domain": "design/harbour-cafe",
+   "title": "harbour-cafe references: Translation",
+   "body": "Handwritten becomes the scanned menu hero; harbour becomes the tide table layout of opening hours.",
+   "confidence": "stated",
+   "sensitivity": "internal",
+   "provenance": [
+    {
+     "type": "design-atlas",
+     "ref": "design:harbour-cafe/REFERENCES.md",
+     "date": "2026-11"
+    }
+   ],
+   "include": true,
+   "reason": "",
+   "flags": []
+  },
+  {
+   "id": "k_60f0b8cc64a8",
+   "kind": "directive",
+   "domain": "design/harbour-cafe",
+   "title": "harbour-cafe taste: Keep what the user likes",
+   "body": "When the user asks for an improvement, refine the existing design. Do not replace it with a new concept unless asked. Learned when a full redesign was rejected and the earlier version restored.",
+   "confidence": "stated",
+   "sensitivity": "internal",
+   "provenance": [
+    {
+     "type": "design-atlas",
+     "ref": "design:harbour-cafe/TASTE.md",
+     "date": "2026-11"
+    }
+   ],
+   "include": true,
+   "reason": "",
+   "flags": []
+  },
+  {
+   "id": "k_4a92f389882d",
+   "kind": "directive",
+   "domain": "design/harbour-cafe",
+   "title": "harbour-cafe taste: No rules between sections",
+   "body": "Separate sections by space, ground or registration marks, never by full width hairlines.",
+   "confidence": "stated",
+   "sensitivity": "internal",
+   "provenance": [
+    {
+     "type": "design-atlas",
+     "ref": "design:harbour-cafe/TASTE.md",
+     "date": "2026-11"
+    }
+   ],
+   "include": true,
+   "reason": "",
+   "flags": []
+  },
+  {
    "id": "k_d36a8022228f",
    "kind": "directive",
    "domain": "ollama/llama3.1",
@@ -371,7 +505,7 @@
    "provenance": [
     {
      "type": "ollama",
-     "ref": "ollama:sample-sources/ollama/Modelfile",
+     "ref": "ollama:examples/sample-sources/ollama/Modelfile",
      "date": "2026-11"
     }
    ],
@@ -390,7 +524,7 @@
    "provenance": [
     {
      "type": "skill",
-     "ref": "skill:sample-sources/skills/free-speedup",
+     "ref": "skill:examples/sample-sources/skills/free-speedup",
      "date": "2026-11"
     }
    ],
@@ -421,7 +555,7 @@
    "provenance": [
     {
      "type": "skill",
-     "ref": "skill:sample-sources/skills/report-builder",
+     "ref": "skill:examples/sample-sources/skills/report-builder",
      "date": "2026-11"
     }
    ],

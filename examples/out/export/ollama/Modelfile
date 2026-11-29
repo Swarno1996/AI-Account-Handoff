@@ -10,6 +10,8 @@ Owner's working rules:
 - # Agent notes
 Run pytest before every commit. Dry run adapters against the sandbox before live keys.
 - Use the standard library where possible. Every CRM write goes through gtm/crm.py and is validated first.
+- When the user asks for an improvement, refine the existing design. Do not replace it with a new concept unless asked. Learned when a full redesign was rejected and the earlier version restored.
+- Separate sections by space, ground or registration marks, never by full width hairlines.
 - Answer briefly. Cite the knowledge item you used.
 
 Key lessons (the full base is knowledge.jsonl; retrieve from it for details):
@@ -17,4 +19,6 @@ Key lessons (the full base is knowledge.jsonl; retrieve from it for details):
 - [projects/acme-crm] Casebook: HubSpot search returned stale contacts because the search index lags writes...: Casebook: HubSpot search returned stale contacts because the search index lags writes by about 10 seconds; fix by reading the contact by id after create instead of searching
 - [projects/acme-crm] Decision: keep numeric scoring in code and let the LLM only write...: Decision: keep numeric scoring in code and let the LLM only write the call brief text
 - [projects/acme-crm] The n8n cloud plan limits executions per month, so batch enrichment calls...: The n8n cloud plan limits executions per month, so batch enrichment calls into one run
+- [design/harbour-cafe] harbour-cafe design: Signature: The chalkboard menu, lettered by the owner, scanned and used as the hero. It protects the rule: no stock photography of coffee.
+- [design/harbour-cafe] harbour-cafe design: Tokens: Ink #1D1B18, slate #2E3436, chalk #EDEBE4, brass #B8893C. Display face Young Serif, body Work Sans.
 """

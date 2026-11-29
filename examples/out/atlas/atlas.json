@@ -5,6 +5,7 @@
  "concepts": [
   "domain:chatgpt/memory",
   "domain:connectors/cursor",
+  "domain:design/harbour-cafe",
   "domain:ollama/llama3.1",
   "domain:projects/acme-crm",
   "domain:rules/cursor-project",
@@ -16,7 +17,7 @@
    "id": "demo-work",
    "type": "source",
    "group": "demo-work",
-   "units": 14
+   "units": 21
   },
   {
    "id": "domain:chatgpt/memory",
@@ -24,6 +25,10 @@
   },
   {
    "id": "domain:connectors/cursor",
+   "type": "concept"
+  },
+  {
+   "id": "domain:design/harbour-cafe",
    "type": "concept"
   },
   {
@@ -92,6 +97,16 @@
    "samples": [
     "MCP server: github: MCP server 'github' from cursor.\nLaunch: npx -y @modelcontextprotocol/server-github\nNeeds environment variables (values never exported): GITHUB_PERSONAL_ACCESS_TOKEN\nReconnect on the receiving side wi",
     "MCP server: docs: MCP server 'docs' from cursor.\nTransport: remote, url https://docs.example.com/mcp?token=<redacted>\nReconnect on the receiving side with your own credentials."
+   ]
+  },
+  {
+   "source": "demo-work",
+   "target": "domain:design/harbour-cafe",
+   "count": 7,
+   "samples": [
+    "harbour-cafe design: Signature: The chalkboard menu, lettered by the owner, scanned and used as the hero. It protects the rule: no stock photography of coffee.",
+    "harbour-cafe design: Tokens: Ink #1D1B18, slate #2E3436, chalk #EDEBE4, brass #B8893C. Display face Young Serif, body Work Sans.",
+    "harbour-cafe references: Words: Warm, harbour, handwritten."
    ]
   },
   {

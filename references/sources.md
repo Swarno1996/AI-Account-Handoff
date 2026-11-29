@@ -14,6 +14,7 @@ files in any folder and pass the folder.
 | Windsurf, Zed | `.windsurfrules`; Zed `settings.json` (`context_servers`) | rules; MCP config |
 | Ollama | `Modelfile` (FROM and SYSTEM) | directive |
 | Gemini, others | saved info or instructions copied into a `*memories.txt` or `.md` file | memory list; notes |
+| Design Atlas projects | `DESIGN.md`, `TASTE.md`, `REFERENCES.md` in each project root | decisions, standing design rules, reference points (one node per `##` section) |
 | Any AI | an earlier `*.blueprint.json` or `*.blueprint.md` | blueprint nodes, deduplicated by id |
 
 Chat exports become review items (unticked) and transcripts in

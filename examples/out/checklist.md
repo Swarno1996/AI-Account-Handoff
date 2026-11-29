@@ -15,6 +15,15 @@ Lines: `[x] id | kind | title`. Tick `group:` lines to take a whole group. Block
 - [x] k_ea84b33b5f7c | connector | MCP server: github
 - [ ] k_3bcfb3d8dbff | connector | MCP server: remote-crm  <- BLOCKED: known vulnerability: mcp-remote@0.1.10 CVE-2025-6514: OS command injection when connecting to an untrusted MCP server (fixed in 0.1.16)
 
+## design/harbour-cafe (7)
+- [x] k_553222b52640 | decision | harbour-cafe design: Signature
+- [x] k_77947281015a | decision | harbour-cafe design: Tokens
+- [x] k_60f0b8cc64a8 | directive | harbour-cafe taste: Keep what the user likes
+- [x] k_4a92f389882d | directive | harbour-cafe taste: No rules between sections
+- [x] k_65c6ff51782f | fact | harbour-cafe references: Sites
+- [x] k_7fc8ccf5cc6f | fact | harbour-cafe references: Translation
+- [x] k_8c125033bf3c | fact | harbour-cafe references: Words
+
 ## ollama/llama3.1 (1)
 - [x] k_d36a8022228f | directive | Ollama system prompt ollama
 

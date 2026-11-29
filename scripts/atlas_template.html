@@ -3,75 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atlas: how your sources overlap</title>
+<title>Atlas: a chart of how your sources overlap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&display=swap">
 <style>
-  :root { --bg:#f7f6f2; --ink:#1d1c1a; --muted:#6b675f; --line:rgba(29,28,26,.12); --concept:#1d1c1a; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#151513; --ink:#ecebe6; --muted:#9a968c; --line:rgba(236,235,230,.12); --concept:#ecebe6; } }
+  :root {
+    --paper:#ece2cb; --paper-deep:#e3d6b8; --ink:#2a2018; --ink-soft:rgba(42,32,24,.62);
+    --hair:rgba(42,32,24,.16); --red:#9a2a1c; --serif:"IM Fell English", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    --caps:"IM Fell English SC", "IM Fell English", Palatino, Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper:#141a26; --paper-deep:#0f1420; --ink:#ecdfc2; --ink-soft:rgba(236,223,194,.66); --hair:rgba(236,223,194,.16); --red:#e0866f; }
+  }
   html { color-scheme: light dark; }
-  body { margin:0; font:15px/1.5 ui-sans-serif, system-ui, sans-serif; background:var(--bg); color:var(--ink); display:grid; grid-template-columns: 1fr 360px; height:100vh; }
+  * { box-sizing: border-box; }
+  body {
+    margin:0; min-height:100vh; background:var(--paper); color:var(--ink); font:18px/1.45 var(--serif);
+    display:grid; grid-template-columns: minmax(0,1fr) 380px;
+    background-image: radial-gradient(ellipse at center, transparent 55%, rgba(110,80,40,.18) 100%);
+  }
+  main { position:relative; min-height:100vh; }
   svg { width:100%; height:100vh; display:block; }
-  aside { border-left:1px solid var(--line); padding:20px; overflow:auto; }
-  h1 { font-size:18px; margin:0 0 4px; }
-  p { color:var(--muted); margin:0 0 12px; }
-  .legend span { display:inline-block; margin:0 10px 6px 0; font-size:13px; }
-  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
-  .item { border-top:1px solid var(--line); padding:8px 0; font-size:13px; }
-  .item b { display:block; }
-  .item q { display:block; color:var(--muted); margin-top:2px; quotes:none; }
-  text { font-size:11px; fill:var(--ink); pointer-events:none; }
-  line { stroke:var(--line); }
-  circle { cursor:pointer; }
-  button { font:inherit; }
-  @media (max-width: 800px) { body { grid-template-columns:1fr; height:auto; } svg { height:70vh; } aside { border-left:0; } }
+  aside { padding:40px 34px; max-height:100vh; overflow:auto; }
+  h1 { font:400 40px/1 var(--caps); letter-spacing:.06em; margin:0 0 6px; }
+  .rule { width:180px; height:2px; background:var(--red); margin:10px 0 18px; border-radius:2px; transform:rotate(-.4deg); }
+  p { margin:0 0 14px; font-style:italic; color:var(--ink-soft); }
+  .key { margin:18px 0 26px; font-style:italic; }
+  .key div { display:flex; align-items:center; gap:12px; margin:6px 0; }
+  .key svg { width:26px; height:26px; }
+  #detail h2 { font:400 26px/1.1 var(--caps); letter-spacing:.04em; margin:0 0 4px; }
+  #detail .count { font-style:italic; color:var(--ink-soft); margin-bottom:14px; }
+  .item { padding:10px 0 12px; }
+  .item + .item { margin-top:4px; }
+  .item b { font-weight:400; font-family:var(--caps); letter-spacing:.03em; }
+  .item b small { font-family:var(--serif); font-style:italic; color:var(--ink-soft); margin-left:6px; }
+  .item q { display:block; quotes:none; font-size:15px; color:var(--ink-soft); padding-left:14px; margin-top:3px; }
+  .item q::before { content:"\201C"; margin-left:-12px; position:absolute; color:var(--red); }
+  text, line { pointer-events:none; }
+  text { fill:var(--ink); font-family:var(--serif); }
+  .lbl { font-style:italic; font-size:13px; }
+  .src-lbl { font-family:var(--caps); font-size:17px; letter-spacing:.12em; }
+  .node { cursor:pointer; outline:none; }
+  .node:focus-visible .halo, .node.on .halo { stroke:var(--red); stroke-width:1.6; }
+  .faded { opacity:.18; transition:opacity .25s ease; }
+  .lit { stroke:var(--red) !important; stroke-opacity:.9 !important; }
+  @media (max-width: 900px) { body { grid-template-columns:1fr; } svg { height:auto; aspect-ratio:1; } aside { max-height:none; } }
+  @media (prefers-reduced-motion: reduce) { .faded { transition:none; } }
 </style>
 </head>
 <body>
-<svg id="g" role="img" aria-label="Graph of sources and the concepts they cover"></svg>
+<main><svg id="g" viewBox="0 0 1000 1000" role="img" aria-label="Chart of sources on the rim and the concepts they share inside"></svg></main>
 <aside>
   <h1>Atlas</h1>
-  <p>Coloured dots are sources. Dark dots are concepts, sized by how much is said about them. Click any node to see what connects to it.</p>
-  <div class="legend" id="legend"></div>
-  <div id="detail"><p>Nothing selected.</p></div>
+  <div class="rule"></div>
+  <p>The great stars on the rim are your sources. Each small star is a concept, drawn toward the sources that speak of it most and sized by how often they do. Red stars are shared by nearly every source: there a merged skill keeps one rule and one wording.</p>
+  <div class="key">
+    <div><svg viewBox="-14 -14 28 28"><path id="k1"/></svg>a source</div>
+    <div><svg viewBox="-14 -14 28 28"><path id="k2"/></svg>a concept</div>
+    <div><svg viewBox="-14 -14 28 28"><path id="k3" style="fill:var(--red)"/></svg>a concept nearly all share</div>
+  </div>
+  <div id="detail"><p>Choose any star, by pointer or with Tab and Enter, to read what ties it to the others.</p></div>
 </aside>
 <script>
 const DATA = /*ATLAS_DATA*/null;
-const palette = ["#d9480f","#0f766e","#7c3aed","#ca8a04","#2563eb","#db2777","#65a30d","#475569"];
-const repos = [...new Set(DATA.nodes.filter(n=>n.type==="source").map(n=>n.group))];
-const colour = r => palette[repos.indexOf(r) % palette.length];
-document.getElementById("legend").innerHTML = repos.map(r=>`<span><i style="background:${colour(r)}"></i>${r}</span>`).join("");
-const svg = document.getElementById("g"), NS = "http://www.w3.org/2000/svg";
-const W = () => svg.clientWidth, H = () => svg.clientHeight;
-const byId = {}; DATA.nodes.forEach((n,i)=>{ n.x = W()/2 + Math.cos(i)*200*Math.random(); n.y = H()/2 + Math.sin(i)*200*Math.random(); n.vx=0; n.vy=0; byId[n.id]=n; });
-const links = DATA.links.map(l=>({...l, s:byId[l.source], t:byId[l.target]})).filter(l=>l.s&&l.t);
-const deg = {}; links.forEach(l=>{ deg[l.target]=(deg[l.target]||0)+l.count; });
-const lineEls = links.map(l=>{ const e=document.createElementNS(NS,"line"); e.setAttribute("stroke-width", Math.min(4, .3+Math.log(l.count))); svg.appendChild(e); return e; });
-const nodeEls = DATA.nodes.map(n=>{
-  const g=document.createElementNS(NS,"g"), c=document.createElementNS(NS,"circle"), t=document.createElementNS(NS,"text");
-  const r = n.type==="concept" ? 5+Math.sqrt(deg[n.id]||1)/2 : 7+Math.sqrt(n.units||1)/4;
-  const rr=Math.min(r, 22); c.setAttribute("r", rr); c.setAttribute("fill", n.type==="concept" ? "var(--concept)" : colour(n.group));
-  t.textContent = n.type==="concept" ? n.id : n.id; t.setAttribute("dx", rr+4); t.setAttribute("dy", 4);
-  g.append(c,t); svg.appendChild(g); c.addEventListener("click", ()=>show(n)); return g;
+const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("g");
+const C = 500, R = 410;
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
+function seeded(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 10000) / 10000; }; }
+function star(r, points) { const p = []; for (let k = 0; k < points * 2; k++) { const a = -Math.PI / 2 + Math.PI * k / points; const rr = k % 2 ? r * .32 : (k % 4 === 2 ? r * .62 : r); p.push((rr * Math.cos(a)).toFixed(1) + "," + (rr * Math.sin(a)).toFixed(1)); } return "M" + p.join("L") + "Z"; }
+document.getElementById("k1").setAttribute("d", star(12, 8));
+document.getElementById("k2").setAttribute("d", star(7, 6));
+document.getElementById("k3").setAttribute("d", star(7, 6));
+["k1","k2"].forEach(id => document.getElementById(id).style.fill = "var(--ink)");
+
+const sources = DATA.nodes.filter(n => n.type === "source");
+const inner = DATA.nodes.filter(n => n.type !== "source");
+const units = {}; sources.forEach(s => units[s.id] = s.units || 1);
+const byTarget = {}; DATA.links.forEach(l => { (byTarget[l.target] = byTarget[l.target] || {})[l.source] = l.count; });
+const pos = {};
+sources.forEach((s, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / sources.length + .2; pos[s.id] = { x: C + R * .93 * Math.cos(a), y: C + R * .93 * Math.sin(a), a }; });
+
+// graticule
+[1, .75, .5, .25].forEach((f, k) => el("circle", { cx: C, cy: C, r: R * f, fill: "none", stroke: "var(--ink)", "stroke-opacity": k ? .22 : .9, "stroke-width": k ? .8 : 1.8 }));
+el("circle", { cx: C, cy: C, r: R + 11, fill: "none", stroke: "var(--ink)", "stroke-width": .9 });
+for (let k = 0; k < 120; k++) { const a = 2 * Math.PI * k / 120, l = k % 5 ? 4 : 9; el("line", { x1: C + R * Math.cos(a), y1: C + R * Math.sin(a), x2: C + (R + l) * Math.cos(a), y2: C + (R + l) * Math.sin(a), stroke: "var(--ink)", "stroke-width": .9 }); }
+for (let k = 0; k < 24; k++) { const a = 2 * Math.PI * k / 24; el("line", { x1: C + 20 * Math.cos(a), y1: C + 20 * Math.sin(a), x2: C + R * Math.cos(a), y2: C + R * Math.sin(a), stroke: "var(--ink)", "stroke-opacity": .08 }); }
+
+// concepts: between the sources that speak of them, deterministic
+inner.forEach(n => {
+  const s = byTarget[n.id] || {}; let wx = 0, wy = 0, ws = 0, tot = 0;
+  for (const k in s) { const w = Math.pow(s[k] / units[k], 1.6); wx += pos[k].x * w; wy += pos[k].y * w; ws += w; tot += s[k]; }
+  const rnd = seeded(n.id); let x = ws ? wx / ws : C, y = ws ? wy / ws : C;
+  x = C + (x - C) * 1.9 + (rnd() - .5) * 70; y = C + (y - C) * 1.9 + (rnd() - .5) * 60;
+  const d = Math.hypot(x - C, y - C), lim = R * .8; if (d > lim) { x = C + (x - C) / d * lim; y = C + (y - C) / d * lim; }
+  pos[n.id] = { x, y, tot, n: Object.keys(s).length };
 });
-function show(n){
-  const rel = links.filter(l=>l.source===n.id||l.target===n.id).sort((a,b)=>b.count-a.count);
-  const head = n.type==="source" ? `<b>${n.id}</b><p>${n.units} lines</p>` : `<b>${n.id}</b><p>covered by ${new Set(rel.map(l=>l.source)).size} sources</p>`;
-  document.getElementById("detail").innerHTML = head + rel.slice(0,25).map(l=>`<div class="item"><b>${n.type==="source"?l.target:l.source} (${l.count})</b>${l.samples.map(s=>`<q>${s.replace(/</g,"&lt;")}</q>`).join("")}</div>`).join("");
+for (let it = 0; it < 80; it++) for (let i = 0; i < inner.length; i++) for (let j = i + 1; j < inner.length; j++) {
+  const a = pos[inner[i].id], b = pos[inner[j].id]; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || .01;
+  if (d < 30) { const p = (30 - d) / 2; a.x -= dx / d * p; a.y -= dy / d * p; b.x += dx / d * p; b.y += dy / d * p; }
 }
-let tick=0;
-function step(){
-  const nodes=DATA.nodes;
-  for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++){
-    const a=nodes[i], b=nodes[j]; let dx=a.x-b.x, dy=a.y-b.y, d2=dx*dx+dy*dy+.01; const f=900/d2;
-    a.vx+=dx*f; a.vy+=dy*f; b.vx-=dx*f; b.vy-=dy*f; }
-  links.forEach(l=>{ const dx=l.t.x-l.s.x, dy=l.t.y-l.s.y, d=Math.sqrt(dx*dx+dy*dy)+.01, f=(d-120)*.002*Math.min(3,1+Math.log(l.count));
-    l.s.vx+=dx/d*f*d*.05; l.s.vy+=dy/d*f*d*.05; l.t.vx-=dx/d*f*d*.05; l.t.vy-=dy/d*f*d*.05; });
-  nodes.forEach(n=>{ n.vx+=(W()/2-n.x)*.002; n.vy+=(H()/2-n.y)*.002; n.x+=n.vx*.5; n.y+=n.vy*.5; n.vx*=.6; n.vy*=.6;
-    n.x=Math.max(20,Math.min(W()-120,n.x)); n.y=Math.max(20,Math.min(H()-20,n.y)); });
-  links.forEach((l,i)=>{ const e=lineEls[i]; e.setAttribute("x1",l.s.x); e.setAttribute("y1",l.s.y); e.setAttribute("x2",l.t.x); e.setAttribute("y2",l.t.y); });
-  DATA.nodes.forEach((n,i)=>nodeEls[i].setAttribute("transform",`translate(${n.x},${n.y})`));
-  if(++tick<400) requestAnimationFrame(step);
+
+const links = DATA.links.filter(l => pos[l.source] && pos[l.target]).map(l => {
+  const p = pos[l.source], q = pos[l.target];
+  const top = Object.entries(byTarget[l.target] || {}).sort((a, b) => b[1] / units[b[0]] - a[1] / units[a[0]]).slice(0, 2).map(e => e[0]);
+  const show = top.includes(l.source);
+  const e = el("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, stroke: "var(--ink)", "stroke-opacity": show ? .22 : 0, "stroke-width": .8 });
+  return { ...l, e };
+});
+
+const maxTot = Math.max(...inner.map(n => pos[n.id].tot || 1)), maxU = Math.max(...sources.map(s => units[s.id]));
+const order = [...inner].sort((a, b) => pos[b.id].tot - pos[a.id].tot);
+const placed = [];
+const nodes = [];
+function add(n, isSource) {
+  const p = pos[n.id], g = el("g", { class: "node", tabindex: 0, role: "button", transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})` });
+  const shared = !isSource && p.n >= sources.length - 1;
+  const r = isSource ? 11 + 14 * Math.sqrt(units[n.id] / maxU) : 3.5 + 9 * Math.sqrt((p.tot || 1) / maxTot);
+  g.setAttribute("aria-label", isSource ? `${n.id}, source, ${units[n.id]} lines` : `${n.id}, concept, ${p.n} sources`);
+  el("circle", { class: "halo", r: r + 6, fill: isSource ? "var(--paper)" : "transparent", stroke: "transparent" }, g);
+  el("path", { d: star(r, isSource ? 8 : (r < 7 ? 4 : 6)), fill: shared ? "var(--red)" : "var(--ink)" }, g);
+  if (isSource) el("circle", { r: r * .22, fill: "var(--paper)" }, g);
+  const rank = order.indexOf(n);
+  if (isSource) {
+    const ca = Math.cos(p.a), sa = Math.sin(p.a), anchor = ca > .2 ? "start" : ca < -.2 ? "end" : "middle";
+    const t = el("text", { class: "src-lbl", x: (r + 12) * ca, y: (r + 12) * sa + (anchor === "middle" ? (sa > 0 ? 16 : -6) : 6), "text-anchor": anchor }, g); t.textContent = n.id.toUpperCase();
+  } else if (rank < 28) {
+    const label = n.id.replace(/-/g, " "), w = label.length * 6.4, bx = [p.x + r + 4, p.y - 9, p.x + r + 4 + w, p.y + 5];
+    if (placed.every(o => bx[2] < o[0] || bx[0] > o[2] || bx[3] < o[1] || bx[1] > o[3])) {
+      placed.push(bx); const t = el("text", { class: "lbl", x: r + 4, y: 4, fill: shared ? "var(--red)" : "var(--ink)" }, g); t.textContent = label;
+      if (shared) t.style.fill = "var(--red)";
+    }
+  }
+  const pick = () => select(n, g);
+  g.addEventListener("click", pick);
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+  nodes.push({ n, g });
 }
-step();
+order.forEach(n => add(n, false));
+sources.forEach(s => add(s, true));
+
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function select(n, g) {
+  const rel = links.filter(l => l.source === n.id || l.target === n.id).sort((a, b) => b.count - a.count);
+  const near = new Set(rel.flatMap(l => [l.source, l.target]));
+  nodes.forEach(o => { o.g.classList.toggle("faded", !near.has(o.n.id)); o.g.classList.toggle("on", o.n.id === n.id); });
+  links.forEach(l => { const on = l.source === n.id || l.target === n.id; l.e.classList.toggle("lit", on); l.e.setAttribute("stroke-opacity", on ? .9 : .05); });
+  const isSource = n.type === "source";
+  const head = `<h2>${esc(n.id.replace(/-/g, " "))}</h2><div class="count">${isSource ? (units[n.id] + " lines read") : ("spoken of by " + new Set(rel.map(l => l.source)).size + " of " + sources.length + " sources")}</div>`;
+  document.getElementById("detail").innerHTML = head + rel.slice(0, 25).map(l => `<div class="item"><b>${esc((isSource ? l.target : l.source).replace(/-/g, " "))}<small>${l.count} lines</small></b>${(l.samples || []).map(s => `<q>${esc(s)}</q>`).join("")}</div>`).join("");
+}
 </script>
 </body>
 </html>
