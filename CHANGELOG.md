@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1, 3 December 2026
+
+- README redrawn as a set of cyanotype blueprint plates: the move between two buildings, the five room floor plan of the pipeline, and the renovation legend for merging. Text kept; the ASCII flow replaced by the floor plan and a room by room table.
+- `assets/source` holds the pen kit, the drawing script and the reference point with its translation table, so the plates can be redrawn.
+
 ## 1.1.0, 29 November 2026
 
 - Design knowledge travels: a project's `DESIGN.md` becomes decisions, `TASTE.md` becomes standing design rules, `REFERENCES.md` keeps the reference points a design was built from (Design Atlas 0.4). Designs in the checklist now include accepted and rejected directions with their reasons.
